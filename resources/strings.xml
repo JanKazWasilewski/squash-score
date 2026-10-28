@@ -56,7 +56,6 @@
 	<string id="settings_default_match_warmup">Warmup enabled by default</string>
 
 	<string id="settings_enable_sound">Enable sound</string>
-	<string id="settings_enable_animation">Enable animation</string>
 
 	<string id="settings_display_time">Display time</string>
 	<string id="settings_display_heart_rate">Display heart rate</string>

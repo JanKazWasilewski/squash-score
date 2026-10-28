@@ -14,7 +14,7 @@ class MatchMenuDelegate extends WatchUi.Menu2InputDelegate {
 			//pop once to close the menu
 			WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
 			//go back to the match screen
-			var view = new MatchView(true);
+			var view = new MatchView();
 			WatchUi.switchToView(view, new MatchViewDelegate(view), WatchUi.SLIDE_IMMEDIATE);
 		}
 		else if(id == :menu_end_match) {

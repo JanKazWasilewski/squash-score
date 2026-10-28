@@ -58,7 +58,7 @@ class SetResultViewDelegate extends WatchUi.BehaviorDelegate {
 		var match = (Application.getApp() as SquashApp).getMatch() as Match;
 		//undo last point
 		match.undo();
-		var view = new MatchView(true);
+		var view = new MatchView();
 		WatchUi.switchToView(view, new MatchViewDelegate(view), WatchUi.SLIDE_IMMEDIATE);
 		return true;
 	}
@@ -70,7 +70,7 @@ class SetResultViewDelegate extends WatchUi.BehaviorDelegate {
 		}
 		else {
 			match.nextSet();
-			var view = new MatchView(true);
+			var view = new MatchView();
 			WatchUi.switchToView(view, new MatchViewDelegate(view), WatchUi.SLIDE_IMMEDIATE);
 		}
 		return true;

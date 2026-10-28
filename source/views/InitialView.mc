@@ -50,7 +50,7 @@ class InitialView extends WatchUi.View {
 			}
 			else {
 				//go to match view
-				var view = new MatchView(false);
+				var view = new MatchView();
 				WatchUi.switchToView(view, new MatchViewDelegate(view), WatchUi.SLIDE_IMMEDIATE);
 			}
 		}

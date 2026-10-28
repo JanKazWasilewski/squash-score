@@ -84,7 +84,7 @@ class WarmupViewDelegate extends WatchUi.BehaviorDelegate {
 		var match = (Application.getApp() as SquashApp).getMatch() as Match;
 		match.endWarmup();
 		//go to match view
-		var view = new MatchView(false);
+		var view = new MatchView();
 		WatchUi.switchToView(view, new MatchViewDelegate(view), WatchUi.SLIDE_IMMEDIATE);
 		return true;
 	}
