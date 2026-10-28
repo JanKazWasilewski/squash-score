@@ -3,12 +3,10 @@ import Toybox.Test;
 
 module MatchTest {
 
-	function create_match_config(type as MatchType, sets as Number?, beginner as Team, server as Boolean, maximum_points as Number) as MatchConfig {
+	function create_match_config(sets as Number?, beginner as Team, maximum_points as Number) as MatchConfig {
 		return new MatchConfig(
-			type,
 			false,
 			beginner,
-			server,
 			sets,
 			maximum_points
 		);
@@ -16,8 +14,7 @@ module MatchTest {
 
 	(:test)
 	function testNewMatch(logger as Logger) as Boolean {
-		var match = new Match(create_match_config(SINGLE, 1, USER, true, 21));
-		BetterTest.assertEqual(match.getType(), SINGLE, "Match is created with correct type");
+		var match = new Match(create_match_config(1, USER, 21));
 		BetterTest.assertEqual(match.getMaximumSets(), 1, "Match is created with corret maximum number of set");
 		BetterTest.assertEqual(match.getSets().size(), 1, "Match has only one set at the beginning");
 
@@ -35,7 +32,7 @@ module MatchTest {
 
 	(:test)
 	function testScore(logger as Logger) as Boolean {
-		var match = new Match(create_match_config(SINGLE, 1, USER, true, 21));
+		var match = new Match(create_match_config(1, USER, 21));
 		var set = match.getCurrentSet();
 
 		BetterTest.assertEqual(set.getScore(USER), 0, "Newly created match has a set score of 0 for player 1");
@@ -71,7 +68,7 @@ module MatchTest {
 
 	(:test)
 	function testUndo(logger as Logger) as Boolean {
-		var match = new Match(create_match_config(SINGLE, 1, USER, true, 21));
+		var match = new Match(create_match_config(1, USER, 21));
 		var set = match.getCurrentSet();
 
 		match.undo();
@@ -119,7 +116,7 @@ module MatchTest {
 
 	(:test)
 	function testSet(logger as Logger) as Boolean {
-		var match = new Match(create_match_config(SINGLE, 3, USER, true, 3));
+		var match = new Match(create_match_config(3, USER, 3));
 		var set = match.getCurrentSet();
 
 		try {
@@ -168,7 +165,7 @@ module MatchTest {
 	(:test)
 	function testEnd(logger as Logger) as Boolean {
 		//single set match, using undo
-		var match = new Match(create_match_config(SINGLE, 1, USER, true, 3));
+		var match = new Match(create_match_config(1, USER, 3));
 		var set = match.getCurrentSet();
 		BetterTest.assertFalse(match.hasEnded(), "Match has not ended if no rallies have been played");
 
@@ -206,7 +203,7 @@ module MatchTest {
 		BetterTest.assertEqual(match.getSetsWon(OPPONENT), 0, "Player 2 won 0 set");
 
 		//multi sets match
-		match = new Match(create_match_config(SINGLE, 3, USER, true, 3));
+		match = new Match(create_match_config(3, USER, 3));
 		set = match.getCurrentSet();
 
 		match.score(USER);
@@ -245,7 +242,7 @@ module MatchTest {
 	(:test)
 	function testEndPrematurely(logger as Logger) as Boolean {
 		//match ended prematurely while no set has been ended
-		var match = new Match(create_match_config(SINGLE, 1, USER, true, 3));
+		var match = new Match(create_match_config(1, USER, 3));
 		var set = match.getCurrentSet();
 
 		match.score(USER);
@@ -270,7 +267,7 @@ module MatchTest {
 		}
 
 		//match ended while second set is being played
-		match = new Match(create_match_config(SINGLE, null, USER, true, 3));
+		match = new Match(create_match_config(null, USER, 3));
 		set = match.getCurrentSet();
 
 		match.score(USER);
@@ -302,7 +299,7 @@ module MatchTest {
 	(:test)
 	function testEndless(logger as Logger) as Boolean {
 		//match ended while no set has been ended
-		var match = new Match(create_match_config(SINGLE, null, USER, true, 3));
+		var match = new Match(create_match_config(null, USER, 3));
 		var set = match.getCurrentSet();
 
 		match.score(USER);
@@ -318,7 +315,7 @@ module MatchTest {
 		BetterTest.assertEqual(match.getWinner(), USER, "Match is won by the player with the highest score");
 
 		//match ended while second set is being played
-		match = new Match(create_match_config(SINGLE, null, USER, true, 3));
+		match = new Match(create_match_config(null, USER, 3));
 		set = match.getCurrentSet();
 
 		match.score(USER);
@@ -355,7 +352,7 @@ module MatchTest {
 		}
 
 		//match draw while no set has been ended
-		match = new Match(create_match_config(SINGLE, null, USER, true, 3));
+		match = new Match(create_match_config(null, USER, 3));
 		set = match.getCurrentSet();
 
 		match.score(USER);
@@ -370,7 +367,7 @@ module MatchTest {
 		BetterTest.assertNull(match.getWinner(), "There is no winner if both players have the same score in the first set");
 
 		//match draw in the third set
-		match = new Match(create_match_config(SINGLE, null, USER, true, 3));
+		match = new Match(create_match_config(null, USER, 3));
 
 		//first set
 		match.score(USER);
@@ -401,7 +398,7 @@ module MatchTest {
 		BetterTest.assertNull(match.getWinner(), "There is no winner if both players have the same number of sets won and the same total score");
 
 		//match ended after the same number of sets won but different total scores
-		match = new Match(create_match_config(SINGLE, null, USER, true, 3));
+		match = new Match(create_match_config(null, USER, 3));
 
 		//first set
 		match.score(USER);
@@ -431,7 +428,7 @@ module MatchTest {
 		BetterTest.assertEqual(match.getWinner(), OPPONENT, "If both players have the same number of sets won, the match is won by the player with the highest score");
 
 		//match ended after the third set has ended
-		match = new Match(create_match_config(SINGLE, null, USER, true, 3));
+		match = new Match(create_match_config(null, USER, 3));
 		set = match.getCurrentSet();
 
 		match.score(USER);
@@ -460,293 +457,136 @@ module MatchTest {
 
 	(:test)
 	function testServer(logger as Logger) as Boolean {
-		//single, player begins the match
-		var match = new Match(create_match_config(SINGLE, 1, USER, true, 21));
-		BetterTest.assertTrue(match.getUserTeamIsServer(), "In singles, player team serves if it begins a match");
-		BetterTest.assertTrue(match.getUserIsServer(), "In singles, the player is the server if he begins the match");
-		BetterTest.assertEqual(match.getUserCorner(), USER_RIGHT, "In singles, the player serves from the right if his score is even");
+		//the player who begins the match serves first
+		var match = new Match(create_match_config(5, USER, 11));
+		BetterTest.assertEqual(match.getServerTeam(), USER, "Player who begins the match serves first");
+		BetterTest.assertTrue(match.getUserTeamIsServer(), "User serves if he begins the match");
 
-		match.score(USER); //1-0
-		BetterTest.assertTrue(match.getUserTeamIsServer(), "In singles, player team serves while it's winning rallies");
-		BetterTest.assertTrue(match.getUserIsServer(), "In singles, the player is the server while he's winning rallies");
-		BetterTest.assertEqual(match.getUserCorner(), USER_LEFT, "In singles, the player serves from the left if his score is odd");
+		//the server keeps the serve while winning rallies
+		match.score(USER);
+		match.score(USER);
+		BetterTest.assertEqual(match.getServerTeam(), USER, "Server keeps the serve while winning rallies");
 
-		match.score(USER); //2-0
-		BetterTest.assertTrue(match.getUserTeamIsServer(), "In singles, player team serves while it's winning rallies");
-		BetterTest.assertTrue(match.getUserIsServer(), "In singles, the player is the server while he's winning rallies");
-		BetterTest.assertEqual(match.getUserCorner(), USER_RIGHT, "In singles, the player serves from the right if his score is even");
+		//the receiver who wins a rally scores a point and takes over the serve (hand-out)
+		match.score(OPPONENT);
+		BetterTest.assertEqual(match.getServerTeam(), OPPONENT, "Receiver who wins a rally takes over the serve");
+		BetterTest.assertEqual(match.getCurrentSet().getScore(OPPONENT), 1, "Receiver who wins a rally scores a point");
 
-		match.score(OPPONENT); //2-1
-		BetterTest.assertFalse(match.getUserTeamIsServer(), "In singles, player team does not serve if it lost a rally");
-		BetterTest.assertFalse(match.getUserIsServer(), "In singles, the player is not the server if he lost a rally");
-		BetterTest.assertEqual(match.getUserCorner(), USER_LEFT, "In singles, the player receives the service on the left if the opponent serves and his score is odd");
+		//undoing a hand-out gives the serve back
+		match.undo();
+		BetterTest.assertEqual(match.getServerTeam(), USER, "Undoing a hand-out gives the serve back");
 
-		match.score(USER); //3-1
-		BetterTest.assertTrue(match.getUserTeamIsServer(), "In singles, player team serves if it won a rally back");
-		BetterTest.assertTrue(match.getUserIsServer(), "In singles, the player is the server if he won a rally back");
-		BetterTest.assertEqual(match.getUserCorner(), USER_LEFT, "In singles, the player serves from the left if his score is odd");
-
+		//the opponent may begin the match (only one activity can be recorded at a time)
 		match.discard();
-
-		//single, opponent begins the match
-		match = new Match(create_match_config(SINGLE, 1, OPPONENT, true, 21));
-		BetterTest.assertFalse(match.getUserTeamIsServer(), "In singles, player team does not serve if the opponent begins a match");
-		BetterTest.assertFalse(match.getUserIsServer(), "In singles, the player is not the server if the opponent begins the match");
-		BetterTest.assertEqual(match.getUserCorner(), USER_RIGHT, "In singles, the player receives the service on the right if the opponent serves and his score is even");
-
-		match.score(USER); //1-0
-		BetterTest.assertTrue(match.getUserTeamIsServer(), "In singles, player team serves if it won a rally");
-		BetterTest.assertTrue(match.getUserIsServer(), "In singles, the player is the server if he won a rally");
-		BetterTest.assertEqual(match.getUserCorner(), USER_LEFT, "In singles, the player serves from the left if his score is odd");
-
-		match.score(USER); //2-0
-		BetterTest.assertTrue(match.getUserTeamIsServer(), "In singles, player team serves while it's winning rallies");
-		BetterTest.assertTrue(match.getUserIsServer(), "In singles, the player is the server while he's winning rallies");
-		BetterTest.assertEqual(match.getUserCorner(), USER_RIGHT, "In singles, the player serves from the right if his score is even");
-
-		match.score(OPPONENT); //2-1
-		BetterTest.assertFalse(match.getUserTeamIsServer(), "In singles, player team does not serve if it lost a rally");
-		BetterTest.assertFalse(match.getUserIsServer(), "In singles, the player is not the server if he lost a rally");
-		BetterTest.assertEqual(match.getUserCorner(), USER_LEFT, "In singles, the player receives the service on the left if the opponent serves and his score is even");
-
-		match.score(USER); //3-1
-		BetterTest.assertTrue(match.getUserTeamIsServer(), "In singles, player team serves if it won a rally back");
-		BetterTest.assertTrue(match.getUserIsServer(), "In singles, the player is the server if he won a rally back");
-		BetterTest.assertEqual(match.getUserCorner(), USER_LEFT, "In singles, the player serves from the left if his score is odd");
-
-		match.discard();
-
-		//double, player team begins the match and is the first server
-		match = new Match(create_match_config(DOUBLE, 1, USER, true, 21));
-		BetterTest.assertTrue(match.getUserTeamIsServer(), "In doubles, player team serves if it begins a match");
-		BetterTest.assertTrue(match.getUserIsServer(), "In doubles, the player is the server if his team begins the match and he is the first server");
-		BetterTest.assertEqual(match.getUserCorner(), USER_RIGHT, "In doubles, the player serves from the right if his team's score is even");
-
-		match.score(OPPONENT); //0-1
-		BetterTest.assertFalse(match.getUserTeamIsServer(), "In doubles, player team serves if it won a rally");
-		BetterTest.assertFalse(match.getUserIsServer(), "In doubles, the player is the server if he won a rally");
-		BetterTest.assertEqual(match.getUserCorner(), USER_RIGHT, "In doubles, the player stays in place after his team lost the service");
-
-		match.score(USER); //1-1
-		BetterTest.assertTrue(match.getUserTeamIsServer(), "In doubles, player team serves if it won a rally");
-		BetterTest.assertFalse(match.getUserIsServer(), "In doubles, the player teammate is the server if he won a rally");
-		BetterTest.assertEqual(match.getUserCorner(), USER_RIGHT, "In doubles, the player takes the non serving corner if his teammate is serving and his team's score is odd");
-
-		match.undo(); //0-1
-		BetterTest.assertFalse(match.getUserTeamIsServer(), "In doubles, player team serves if it won a rally");
-		BetterTest.assertFalse(match.getUserIsServer(), "In doubles, the player is the server if he won a rally");
-		BetterTest.assertEqual(match.getUserCorner(), USER_RIGHT, "In doubles, the player stays in place after his team lost the service");
-
-		match.undo(); //0-0
-		BetterTest.assertTrue(match.getUserTeamIsServer(), "In doubles, player team serves if it begins a match");
-		BetterTest.assertTrue(match.getUserIsServer(), "In doubles, the player is the server if his team begins the match and he is the first server");
-		BetterTest.assertEqual(match.getUserCorner(), USER_RIGHT, "In doubles, the player serves from the right if his team's score is even");
-
-		match.score(USER); //1-0
-		BetterTest.assertTrue(match.getUserTeamIsServer(), "In doubles, player team serves if it won a rally");
-		BetterTest.assertTrue(match.getUserIsServer(), "In doubles, the player is the server if he won a rally");
-		BetterTest.assertEqual(match.getUserCorner(), USER_LEFT, "In doubles, the player serves from the left if his team's score is odd");
-
-		match.score(USER); //2-0
-		BetterTest.assertTrue(match.getUserTeamIsServer(), "In doubles, player team serves if it won another rally");
-		BetterTest.assertTrue(match.getUserIsServer(), "In doubles, the player is the server if he won another rally");
-		BetterTest.assertEqual(match.getUserCorner(), USER_RIGHT, "In doubles, the player serves from the right if his team's score is even");
-
-		match.score(OPPONENT); //2-1
-		BetterTest.assertFalse(match.getUserTeamIsServer(), "In doubles, player team does not serve if it lost a rally");
-		BetterTest.assertFalse(match.getUserIsServer(), "In doubles, the player is not the server if he lost a rally");
-		BetterTest.assertEqual(match.getUserCorner(), USER_RIGHT, "In doubles, the player stays in place after his team lost the service");
-
-		match.score(USER); //3-1
-		BetterTest.assertTrue(match.getUserTeamIsServer(), "In doubles, player team serves if it won a rally");
-		BetterTest.assertFalse(match.getUserIsServer(), "In doubles, the player teammate is the server if he won a rally");
-		BetterTest.assertEqual(match.getUserCorner(), USER_RIGHT, "In doubles, the player takes the non serving corner if his teammate is serving and his team's score is odd");
-
-		match.score(OPPONENT); //3-2
-		BetterTest.assertFalse(match.getUserTeamIsServer(), "In doubles, player team does not serve if it lost a rally");
-		BetterTest.assertFalse(match.getUserIsServer(), "In doubles, the player is not the server if he lost a rally");
-		BetterTest.assertEqual(match.getUserCorner(), USER_RIGHT, "In doubles, the player stays in place after his team lost the service");
-
-		match.score(USER); //4-2
-		BetterTest.assertTrue(match.getUserTeamIsServer(), "In doubles, player team serves if it won a rally");
-		BetterTest.assertTrue(match.getUserIsServer(), "In doubles, the player is the server if he won a rally");
-		BetterTest.assertEqual(match.getUserCorner(), USER_RIGHT, "In doubles, the player serves from the right if his team's score is even");
-
-		match.discard();
-
-		//double, player team begins the match and his teammate is the first server
-		match = new Match(create_match_config(DOUBLE, 1, USER, false, 21));
-		BetterTest.assertTrue(match.getUserTeamIsServer(), "In doubles, player team serves if it begins a match");
-		BetterTest.assertFalse(match.getUserIsServer(), "In doubles, player is not the server if his team begins the match and his teammate is the first server");
-		BetterTest.assertEqual(match.getUserCorner(), USER_LEFT, "In doubles, the player takes the non serving corner if his teammate is serving and his team's score is even");
-
-		match.score(OPPONENT); //0-1
-		BetterTest.assertFalse(match.getUserTeamIsServer(), "In doubles, player team serves if it won a rally");
-		BetterTest.assertFalse(match.getUserIsServer(), "In doubles, the player is the server if he won a rally");
-		BetterTest.assertEqual(match.getUserCorner(), USER_LEFT, "In doubles, the player stays in place after his team lost the service");
-
-		match.score(USER); //1-1
-		BetterTest.assertTrue(match.getUserTeamIsServer(), "In doubles, player team serves if it won a rally");
-		BetterTest.assertTrue(match.getUserIsServer(), "In doubles, the player teammate is the server if he won a rally");
-		BetterTest.assertEqual(match.getUserCorner(), USER_LEFT, "In doubles, the player serves from the left if his team's score is odd");
-
-		match.undo(); //0-1
-		BetterTest.assertFalse(match.getUserTeamIsServer(), "In doubles, player team serves if it won a rally");
-		BetterTest.assertFalse(match.getUserIsServer(), "In doubles, the player is the server if he won a rally");
-		BetterTest.assertEqual(match.getUserCorner(), USER_LEFT, "In doubles, the player stays in place after his team lost the service");
-
-		match.undo(); //0-0
-		BetterTest.assertTrue(match.getUserTeamIsServer(), "In doubles, player team serves if it begins a match");
-		BetterTest.assertFalse(match.getUserIsServer(), "In doubles, the player is not the server if his team begins the match and his teammate is the first server");
-		BetterTest.assertEqual(match.getUserCorner(), USER_LEFT, "In doubles, the player takes the non serving corner if his teammate is serving and his team's score is even");
-
-		match.score(USER); //1-0
-		BetterTest.assertTrue(match.getUserTeamIsServer(), "In doubles, player team serves if it won a rally");
-		BetterTest.assertFalse(match.getUserIsServer(), "In doubles, the player teammate is the server if he won a rally");
-		BetterTest.assertEqual(match.getUserCorner(), USER_RIGHT, "In doubles, the player takes the non serving corner if his teammate is serving and his team's score is odd");
-
-		match.score(USER); //2-0
-		BetterTest.assertTrue(match.getUserTeamIsServer(), "In doubles, player team serves if it won another rally");
-		BetterTest.assertFalse(match.getUserIsServer(), "In doubles, the player teammate is the server if he won another rally");
-		BetterTest.assertEqual(match.getUserCorner(), USER_LEFT, "In doubles, the player takes the non serving corner if his teammate is serving and his team's score is even");
-
-		match.score(OPPONENT); //2-1
-		BetterTest.assertFalse(match.getUserTeamIsServer(), "In doubles, player team does not serve if it lost a rally");
-		BetterTest.assertFalse(match.getUserIsServer(), "In doubles, the player is not the server if he lost a rally");
-		BetterTest.assertEqual(match.getUserCorner(), USER_LEFT, "In doubles, the player stays in place after his team lost the service");
-
-		match.score(USER); //3-1
-		BetterTest.assertTrue(match.getUserTeamIsServer(), "In doubles, player team serves if it won a rally");
-		BetterTest.assertTrue(match.getUserIsServer(), "In doubles, the player is the server if he won a rally");
-		BetterTest.assertEqual(match.getUserCorner(), USER_LEFT, "In doubles, the player serves from the left if his team's score is odd");
-
-		match.score(OPPONENT); //3-2
-		BetterTest.assertFalse(match.getUserTeamIsServer(), "In doubles, player team does not serve if it lost a rally");
-		BetterTest.assertFalse(match.getUserIsServer(), "In doubles, the player is not the server if he lost a rally");
-		BetterTest.assertEqual(match.getUserCorner(), USER_LEFT, "In doubles, the player stays in place after his team lost the service");
-
-		match.score(USER); //4-2
-		BetterTest.assertTrue(match.getUserTeamIsServer(), "In doubles, player team serves if it won a rally");
-		BetterTest.assertFalse(match.getUserIsServer(), "In doubles, the player teammate is the server if he won a rally");
-		BetterTest.assertEqual(match.getUserCorner(), USER_LEFT, "In doubles, the player takes the non serving corner if his teammate is serving and his team's score is even");
-
-		match.discard();
-
-		//double, opponent team begins the match and the player is the first server
-		match = new Match(create_match_config(DOUBLE, 1, OPPONENT, true, 21));
-		BetterTest.assertFalse(match.getUserTeamIsServer(), "In doubles, player team does not serve if the opponent team begins a match");
-		BetterTest.assertFalse(match.getUserIsServer(), "In doubles, the player is not the server if the opponent team begins the match");
-		BetterTest.assertEqual(match.getUserCorner(), USER_LEFT, "In doubles, the player is ready to be serving when he will regain the service if the opponent team serves first");
-
-		match.score(USER); //1-0
-		BetterTest.assertTrue(match.getUserTeamIsServer(), "In doubles, player team serves if it won a rally");
-		BetterTest.assertTrue(match.getUserIsServer(), "In doubles, the player is the server if he won a rally");
-		BetterTest.assertEqual(match.getUserCorner(), USER_LEFT, "In doubles, the player serves from the left if his team's score is odd");
-
-		match.score(USER); //2-0
-		BetterTest.assertTrue(match.getUserTeamIsServer(), "In doubles, player team serves if it won another rally");
-		BetterTest.assertTrue(match.getUserIsServer(), "In doubles, the player is the server if he won another rally");
-		BetterTest.assertEqual(match.getUserCorner(), USER_RIGHT, "In doubles, the player serves from the right if his team's score is even");
-
-		match.undo(); //1-0
-		BetterTest.assertTrue(match.getUserTeamIsServer(), "In doubles, player team serves if it won a rally");
-		BetterTest.assertTrue(match.getUserIsServer(), "In doubles, the player is the server if he won a rally");
-		BetterTest.assertEqual(match.getUserCorner(), USER_LEFT, "In doubles, the player serves from the left if his team's score is odd");
-
-		match.undo(); //0-0
-		BetterTest.assertFalse(match.getUserTeamIsServer(), "In doubles, player team does not serve if the opponent team begins a match");
-		BetterTest.assertFalse(match.getUserIsServer(), "In doubles, the player is not the server if the opponent team begins the match");
-		BetterTest.assertEqual(match.getUserCorner(), USER_LEFT, "In doubles, the player is ready to be serving when he will regain the service if the opponent team serves first");
-
-		match.score(OPPONENT); //0-1
-		BetterTest.assertFalse(match.getUserTeamIsServer(), "In doubles, player team does not serve if it lost a rally");
-		BetterTest.assertFalse(match.getUserIsServer(), "In doubles, the player is not the server if he lost a rally");
-		BetterTest.assertEqual(match.getUserCorner(), USER_LEFT, "In doubles, the player is ready to be serving when he will regain the service if the opponent team serves first");
-
-		match.score(OPPONENT); //0-2
-		BetterTest.assertFalse(match.getUserTeamIsServer(), "In doubles, player team does not serve if it lost another rally");
-		BetterTest.assertFalse(match.getUserIsServer(), "In doubles, the player is not the server if he lost another rally");
-		BetterTest.assertEqual(match.getUserCorner(), USER_LEFT, "In doubles, the player is ready to be serving when he will regain the service if the opponent team serves first");
-
-		match.score(USER); //1-0
-		BetterTest.assertTrue(match.getUserTeamIsServer(), "In doubles, player team serves if it won a rally");
-		BetterTest.assertTrue(match.getUserIsServer(), "In doubles, the player is the server if he won a rally");
-		BetterTest.assertEqual(match.getUserCorner(), USER_LEFT, "In doubles, the player serves from the left if his team's score is odd");
-
-		match.score(USER); //2-0
-		BetterTest.assertTrue(match.getUserTeamIsServer(), "In doubles, player team serves if it won another rally");
-		BetterTest.assertTrue(match.getUserIsServer(), "In doubles, the player is the server if he won another rally");
-		BetterTest.assertEqual(match.getUserCorner(), USER_RIGHT, "In doubles, the player serves from the right if his team's score is even");
-
-		match.score(OPPONENT); //2-1
-		BetterTest.assertFalse(match.getUserTeamIsServer(), "In doubles, player team does not serve if it lost a rally");
-		BetterTest.assertFalse(match.getUserIsServer(), "In doubles, the player is not the server if he lost a rally");
-		BetterTest.assertEqual(match.getUserCorner(), USER_RIGHT, "In doubles, the player stays in place after his team lost the service");
-
-		match.score(USER); //3-1
-		BetterTest.assertTrue(match.getUserTeamIsServer(), "In doubles, player team serves if it won a rally");
-		BetterTest.assertFalse(match.getUserIsServer(), "In doubles, the player teammate is the server if he won a rally");
-		BetterTest.assertEqual(match.getUserCorner(), USER_RIGHT, "In doubles, the player takes the non serving corner if his teammate is serving and his team's score is even");
-
-		match.discard();
-
-		//double, opponent team begins the match and his teammate is the first server
-		match = new Match(create_match_config(DOUBLE, 1, OPPONENT, false, 21));
-		BetterTest.assertFalse(match.getUserTeamIsServer(), "In doubles, player team does not serve if the opponent team begins a match");
-		BetterTest.assertFalse(match.getUserIsServer(), "In doubles, the player is not the server if the opponent team begins the match");
-		BetterTest.assertEqual(match.getUserCorner(), USER_RIGHT, "In doubles, the player is ready to be non serving when his team will regain the service if the opponent team serves first");
-
-		match.score(USER); //1-0
-		BetterTest.assertTrue(match.getUserTeamIsServer(), "In doubles, player team serves if it won a rally");
-		BetterTest.assertFalse(match.getUserIsServer(), "In doubles, the player teammate is the server if he won a rally");
-		BetterTest.assertEqual(match.getUserCorner(), USER_RIGHT, "In doubles, the player takes the non serving corner if his teammate is serving and his team's score is odd");
-
-		match.score(USER); //2-0
-		BetterTest.assertTrue(match.getUserTeamIsServer(), "In doubles, player team serves if it won another rally");
-		BetterTest.assertFalse(match.getUserIsServer(), "In doubles, the player teammate is the server if he won another rally");
-		BetterTest.assertEqual(match.getUserCorner(), USER_LEFT, "In doubles, the player takes the non serving corner if his teammate is serving and his team's score is even");
-
-		match.undo(); //1-0
-		BetterTest.assertTrue(match.getUserTeamIsServer(), "In doubles, player team serves if it won a rally");
-		BetterTest.assertFalse(match.getUserIsServer(), "In doubles, the player teammate is the server if he won a rally");
-		BetterTest.assertEqual(match.getUserCorner(), USER_RIGHT, "In doubles, the player takes the non serving corner if his teammate is serving and his team's score is odd");
-
-		match.undo(); //0-0
-		BetterTest.assertFalse(match.getUserTeamIsServer(), "In doubles, player team does not serve if the opponent team begins a match");
-		BetterTest.assertFalse(match.getUserIsServer(), "In doubles, the player is not the server if the opponent team begins the match");
-		BetterTest.assertEqual(match.getUserCorner(), USER_RIGHT, "In doubles, the player is ready to be non serving when his team will regain the service if the opponent team serves first");
-
-		match.score(OPPONENT); //0-1
-		BetterTest.assertFalse(match.getUserTeamIsServer(), "In doubles, player team does not serve if it lost a rally");
-		BetterTest.assertFalse(match.getUserIsServer(), "In doubles, the player is not the server if he lost a rally");
-		BetterTest.assertEqual(match.getUserCorner(), USER_RIGHT, "In doubles, the player is ready to be non serving when his team will regain the service if the opponent team serves first");
-
-		match.score(OPPONENT); //0-2
-		BetterTest.assertFalse(match.getUserTeamIsServer(), "In doubles, player team does not serve if it lost another rally");
-		BetterTest.assertFalse(match.getUserIsServer(), "In doubles, the player is not the server if he lost another rally");
-		BetterTest.assertEqual(match.getUserCorner(), USER_RIGHT, "In doubles, the player is ready to be non serving when his team will regain the service if the opponent team serves first");
-
-		match.score(USER); //1-2
-		BetterTest.assertTrue(match.getUserTeamIsServer(), "In doubles, player team serves if it won a rally");
-		BetterTest.assertFalse(match.getUserIsServer(), "In doubles, the player teammate is the server if he won a rally");
-		BetterTest.assertEqual(match.getUserCorner(), USER_RIGHT, "In doubles, the player takes the non serving corner if his teammate is serving and his team's score is odd");
-
-		match.score(USER); //2-2
-		BetterTest.assertTrue(match.getUserTeamIsServer(), "In doubles, player team serves if it won another rally");
-		BetterTest.assertFalse(match.getUserIsServer(), "In doubles, the player is the server if he won another rally");
-		BetterTest.assertEqual(match.getUserCorner(), USER_LEFT, "In doubles, the player takes the non serving corner if his teammate is serving and his team's score is even");
-
-		match.score(OPPONENT); //2-3
-		BetterTest.assertFalse(match.getUserTeamIsServer(), "In doubles, player team does not serve if it lost a rally");
-		BetterTest.assertFalse(match.getUserIsServer(), "In doubles, the player is not the server if he lost a rally");
-		BetterTest.assertEqual(match.getUserCorner(), USER_LEFT, "In doubles, the player stays in place after his team lost the service");
-
-		match.score(USER); //3-3
-		BetterTest.assertTrue(match.getUserTeamIsServer(), "In doubles, player team serves if it won a rally");
-		BetterTest.assertTrue(match.getUserIsServer(), "In doubles, the player is the server if he won a rally");
-		BetterTest.assertEqual(match.getUserCorner(), USER_LEFT, "In doubles, the player serves from the left if his team's score is odd");
+		match = new Match(create_match_config(5, OPPONENT, 11));
+		BetterTest.assertEqual(match.getServerTeam(), OPPONENT, "Opponent serves first if he begins the match");
+		BetterTest.assertFalse(match.getUserTeamIsServer(), "User does not serve if the opponent begins the match");
 
 		return true;
+	}
+
+	(:test)
+	function testNextGameServer(logger as Logger) as Boolean {
+		//the winner of a game serves first in the next game, even if he did not begin the previous one
+		var match = new Match(create_match_config(5, USER, 11));
+		scorePoints(match, 5);
+		for(var i = 0; i < 6; i++) {
+			match.score(OPPONENT);
+		}
+		BetterTest.assertEqual(match.getCurrentSet().getWinner(), OPPONENT, "Opponent wins the first game 11-5");
+		match.nextSet();
+		BetterTest.assertEqual(match.getServerTeam(), OPPONENT, "Winner of the previous game serves first in the next game");
+
+		return true;
+	}
+
+	(:test)
+	function testTieBreak(logger as Logger) as Boolean {
+		//a game is won by two clear points
+		var match = new Match(create_match_config(3, USER, 11));
+		var set = match.getCurrentSet();
+		scorePoints(match, 10);
+		BetterTest.assertFalse(set.hasEnded(), "Game is not won at 10-10");
+		match.score(USER);
+		BetterTest.assertFalse(set.hasEnded(), "Game is not won at 11-10");
+		match.score(OPPONENT);
+		BetterTest.assertFalse(set.hasEnded(), "Game is not won at 11-11");
+		match.score(USER);
+		match.score(USER);
+		BetterTest.assertTrue(set.hasEnded(), "Game is won at 13-11");
+		BetterTest.assertEqual(set.getWinner(), USER, "Player who leads by two points wins the game");
+
+		//a game is won at 11 if the other player has 9 points or less
+		match.nextSet();
+		set = match.getCurrentSet();
+		scorePoints(match, 9);
+		match.score(OPPONENT);
+		match.score(OPPONENT);
+		BetterTest.assertTrue(set.hasEnded(), "Game is won at 11-9");
+		BetterTest.assertEqual(set.getWinner(), OPPONENT, "Player who reaches 11 first with two points of lead wins the game");
+
+		return true;
+	}
+
+	(:test)
+	function testFifteenPoints(logger as Logger) as Boolean {
+		//games can be played to 15 points
+		var match = new Match(create_match_config(1, USER, 15));
+		for(var i = 0; i < 14; i++) {
+			match.score(USER);
+		}
+		BetterTest.assertFalse(match.hasEnded(), "Game to 15 is not won at 14-0");
+		match.score(USER);
+		BetterTest.assertTrue(match.hasEnded(), "Game to 15 is won at 15-0");
+		BetterTest.assertEqual(match.getWinner(), USER, "Player who reaches 15 first wins a match of one game");
+
+		return true;
+	}
+
+	(:test)
+	function testBestOfFive(logger as Logger) as Boolean {
+		//a best of five match is won by the first player who wins three games
+		var match = new Match(create_match_config(5, USER, 11));
+		var winners = [USER, OPPONENT, OPPONENT, USER] as Array<Team>;
+		for(var i = 0; i < winners.size(); i++) {
+			if(i > 0) {
+				match.nextSet();
+			}
+			winGame(match, winners[i]);
+		}
+		BetterTest.assertFalse(match.hasEnded(), "Match is not over at two games all");
+		match.nextSet();
+		winGame(match, USER);
+		BetterTest.assertTrue(match.hasEnded(), "Match is over when a player wins three games");
+		BetterTest.assertEqual(match.getWinner(), USER, "Player who wins three games wins the match");
+		BetterTest.assertEqual(match.getSetsWon(USER), 3, "Winner has won three games");
+		BetterTest.assertEqual(match.getSetsWon(OPPONENT), 2, "Loser has won two games");
+
+		return true;
+	}
+
+	(:test)
+	function testRallies(logger as Logger) as Boolean {
+		//rallies are counted per game and for the whole match
+		var match = new Match(create_match_config(3, USER, 11));
+		scorePoints(match, 3);
+		BetterTest.assertEqual(match.getCurrentSet().getRalliesNumber(), 6, "Each point is a rally");
+		for(var i = 0; i < 8; i++) {
+			match.score(USER);
+		}
+		BetterTest.assertEqual(match.getCurrentSet().getRalliesNumber(), 14, "A game won 11-3 has 14 rallies");
+		match.nextSet();
+		match.score(OPPONENT);
+		BetterTest.assertEqual(match.getCurrentSet().getRalliesNumber(), 1, "Rallies are counted per game");
+		BetterTest.assertEqual(match.getTotalRalliesNumber(), 15, "Rallies of all games are counted for the match");
+
+		return true;
+	}
+
+	function winGame(match as Match, team as Team) as Void {
+		while(!match.getCurrentSet().hasEnded()) {
+			match.score(team);
+		}
 	}
 
 	function scorePoints(match as Match, points as Number) as Void {
@@ -759,7 +599,7 @@ module MatchTest {
 	(:test)
 	function testMemory(logger as Logger) as Boolean {
 		//create a very complex match, with every game going to a long tie-break (there is no points cap in squash)
-		var match = new Match(create_match_config(SINGLE, Match.MAX_SETS, USER, true, 11));
+		var match = new Match(create_match_config(Match.MAX_SETS, USER, 11));
 		//set 1, won by USER 31-29
 		scorePoints(match, 29);
 		match.score(USER);

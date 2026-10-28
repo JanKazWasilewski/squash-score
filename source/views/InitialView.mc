@@ -28,12 +28,9 @@ class InitialView extends WatchUi.View {
 		//if config is valid, start the match
 		else if(isConfigValid()) {
 			//create match config
-			//squash is played in singles only, so the user is always the server of his team
 			var config = new MatchConfig(
-				SINGLE,
 				warmup as Boolean,
 				beginner as Team,
-				true,
 				sets,
 				Properties.getValue("maximum_points") as Number
 			);

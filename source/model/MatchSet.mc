@@ -80,14 +80,4 @@ class MatchSet {
 
 	function getUserTeamIsServer() as Boolean {
 		return getServerTeam() == USER;
-	}
-
-	function getServingCorner() as Corner {
-		var server = getServerTeam();
-		var server_score = getScore(server);
-		if(server == USER) {
-			return server_score % 2 == 0 ? USER_RIGHT : USER_LEFT;
-		}
-		return server_score % 2 == 0 ? OPPONENT_RIGHT : OPPONENT_LEFT;
-	}
-}
+	}}

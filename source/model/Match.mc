@@ -9,37 +9,19 @@ enum Team {
 	OPPONENT = 2
 }
 
-enum MatchType {
-	SINGLE = 1,
-	DOUBLE = 2
-}
-
-enum Corner {
-	OPPONENT_RIGHT = 0, //top left corner on the screen
-	OPPONENT_LEFT = 1, //top right corner on the screen
-	USER_LEFT = 2, //bottom left corner on the screen
-	USER_RIGHT = 3 //bottom right corner on the screen
-}
-
 class MatchConfig {
-	public var type as MatchType; //type of the match, SINGLE or DOUBLE
 	public var warmup as Boolean; //true if the match has a warmup phase
 	public var beginner as Team; //beginner of the match, USER or OPPONENT
-	public var server as Boolean; //in double, true if the user is the first to serve (among himself and his teammate)
 	public var maximumSets as Number?; //maximum number of sets for this match, null for match in endless mode
 	public var maximumPoints as Number; //number of points to win a set
 
 	function initialize(
-		type as MatchType,
 		warmup as Boolean,
 		beginner as Team,
-		server as Boolean,
 		maximumSets as Number?,
 		maximumPoints as Number) {
-		self.type = type;
 		self.warmup = warmup;
 		self.beginner = beginner;
-		self.server = server;
 		self.maximumSets = maximumSets;
 		self.maximumPoints = maximumPoints;
 	}
@@ -47,13 +29,6 @@ class MatchConfig {
 
 class Match {
 	static const MAX_SETS = 5;
-
-	const OPPOSITE_CORNER = {
-		OPPONENT_RIGHT => USER_RIGHT,
-		OPPONENT_LEFT => USER_LEFT,
-		USER_LEFT => OPPONENT_LEFT,
-		USER_RIGHT => OPPONENT_RIGHT
-	} as Dictionary<Corner, Corner>;
 
 	const TOTAL_SCORE_PLAYER_1_FIELD_ID = 0;
 	const TOTAL_SCORE_PLAYER_2_FIELD_ID = 1;
@@ -277,10 +252,6 @@ class Match {
 		return new Time.Duration(seconds);
 	}
 
-	function getType() as MatchType {
-		return config.type;
-	}
-
 	function isEndless() as Boolean {
 		return config.maximumSets == null;
 	}
@@ -332,43 +303,4 @@ class Match {
 
 	function getUserTeamIsServer() as Boolean {
 		return getCurrentSet().getUserTeamIsServer();
-	}
-
-	function getServingCorner() as Corner {
-		return getCurrentSet().getServingCorner();
-	}
-
-	function getReceivingCorner() as Corner {
-		var serving_corner = getServingCorner();
-		return OPPOSITE_CORNER[serving_corner] as Corner;
-	}
-
-	function getUserCorner() as Corner {
-		var current_set = getCurrentSet();
-		//in singles, the user position only depends on the current score
-		if(config.type == SINGLE) {
-			var server_team = current_set.getServerTeam();
-			var server_score = current_set.getScore(server_team);
-			return server_score % 2 == 0 ? USER_RIGHT : USER_LEFT;
-		}
-		//in doubles, it's not possible to give the position using only the current score
-		//remember that the one who serves changes each time the team gains the service (winning a rally while not serving)
-		var beginner = current_set.getBeginner();
-		var rallies = current_set.getRallies();
-		//initialize the corner differently depending on which team begins the set and which player starts to serve
-		//while the user team did not get a service, the position of the user depends on who has been configured to serve first (among the user and his teammate)
-		var corner = beginner == USER ? config.server ? USER_RIGHT : USER_LEFT : config.server ? USER_LEFT : USER_RIGHT;
-		for(var i = 0; i < rallies.size(); i++) {
-			var previous_rally = i > 0 ? rallies.get(i - 1) : beginner;
-			var current_rally = rallies.get(i);
-			if(previous_rally == current_rally && current_rally == USER) {
-				corner = corner == USER_RIGHT ? USER_LEFT : USER_RIGHT;
-			}
-		}
-		return corner;
-	}
-
-	function getUserIsServer() as Boolean {
-		return getUserCorner() == getServingCorner();
-	}
-}
+	}}
