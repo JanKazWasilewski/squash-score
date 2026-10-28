@@ -2,6 +2,8 @@
 
 Squash Score is a Garmin Connect IQ watch app that keeps the score of a squash match and saves it as a squash activity in Garmin Connect.
 
+It is available for free in the Connect IQ Store: [https://apps.garmin.com/apps/80287e9c-0062-422c-8de5-584ea1af169e](https://apps.garmin.com/apps/80287e9c-0062-422c-8de5-584ea1af169e).
+
 ## Features
 
 - PAR scoring to 11 points (configurable, e.g. 15), a game is won by two clear points
