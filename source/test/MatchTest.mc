@@ -3,21 +3,20 @@ import Toybox.Test;
 
 module MatchTest {
 
-	function create_match_config(type as MatchType, sets as Number?, beginner as Team, server as Boolean, maximum_points as Number, absolute_maximum_points as Number) as MatchConfig {
+	function create_match_config(type as MatchType, sets as Number?, beginner as Team, server as Boolean, maximum_points as Number) as MatchConfig {
 		return new MatchConfig(
 			type,
 			false,
 			beginner,
 			server,
 			sets,
-			maximum_points,
-			absolute_maximum_points
+			maximum_points
 		);
 	}
 
 	(:test)
 	function testNewMatch(logger as Logger) as Boolean {
-		var match = new Match(create_match_config(SINGLE, 1, USER, true, 21, 30));
+		var match = new Match(create_match_config(SINGLE, 1, USER, true, 21));
 		BetterTest.assertEqual(match.getType(), SINGLE, "Match is created with correct type");
 		BetterTest.assertEqual(match.getMaximumSets(), 1, "Match is created with corret maximum number of set");
 		BetterTest.assertEqual(match.getSets().size(), 1, "Match has only one set at the beginning");
@@ -36,7 +35,7 @@ module MatchTest {
 
 	(:test)
 	function testScore(logger as Logger) as Boolean {
-		var match = new Match(create_match_config(SINGLE, 1, USER, true, 21, 30));
+		var match = new Match(create_match_config(SINGLE, 1, USER, true, 21));
 		var set = match.getCurrentSet();
 
 		BetterTest.assertEqual(set.getScore(USER), 0, "Newly created match has a set score of 0 for player 1");
@@ -72,7 +71,7 @@ module MatchTest {
 
 	(:test)
 	function testUndo(logger as Logger) as Boolean {
-		var match = new Match(create_match_config(SINGLE, 1, USER, true, 21, 30));
+		var match = new Match(create_match_config(SINGLE, 1, USER, true, 21));
 		var set = match.getCurrentSet();
 
 		match.undo();
@@ -120,7 +119,7 @@ module MatchTest {
 
 	(:test)
 	function testSet(logger as Logger) as Boolean {
-		var match = new Match(create_match_config(SINGLE, 3, USER, true, 3, 5));
+		var match = new Match(create_match_config(SINGLE, 3, USER, true, 3));
 		var set = match.getCurrentSet();
 
 		try {
@@ -169,7 +168,7 @@ module MatchTest {
 	(:test)
 	function testEnd(logger as Logger) as Boolean {
 		//single set match, using undo
-		var match = new Match(create_match_config(SINGLE, 1, USER, true, 3, 5));
+		var match = new Match(create_match_config(SINGLE, 1, USER, true, 3));
 		var set = match.getCurrentSet();
 		BetterTest.assertFalse(match.hasEnded(), "Match has not ended if no rallies have been played");
 
@@ -207,7 +206,7 @@ module MatchTest {
 		BetterTest.assertEqual(match.getSetsWon(OPPONENT), 0, "Player 2 won 0 set");
 
 		//multi sets match
-		match = new Match(create_match_config(SINGLE, 3, USER, true, 3, 5));
+		match = new Match(create_match_config(SINGLE, 3, USER, true, 3));
 		set = match.getCurrentSet();
 
 		match.score(USER);
@@ -246,7 +245,7 @@ module MatchTest {
 	(:test)
 	function testEndPrematurely(logger as Logger) as Boolean {
 		//match ended prematurely while no set has been ended
-		var match = new Match(create_match_config(SINGLE, 1, USER, true, 3, 5));
+		var match = new Match(create_match_config(SINGLE, 1, USER, true, 3));
 		var set = match.getCurrentSet();
 
 		match.score(USER);
@@ -271,7 +270,7 @@ module MatchTest {
 		}
 
 		//match ended while second set is being played
-		match = new Match(create_match_config(SINGLE, null, USER, true, 3, 5));
+		match = new Match(create_match_config(SINGLE, null, USER, true, 3));
 		set = match.getCurrentSet();
 
 		match.score(USER);
@@ -303,7 +302,7 @@ module MatchTest {
 	(:test)
 	function testEndless(logger as Logger) as Boolean {
 		//match ended while no set has been ended
-		var match = new Match(create_match_config(SINGLE, null, USER, true, 3, 5));
+		var match = new Match(create_match_config(SINGLE, null, USER, true, 3));
 		var set = match.getCurrentSet();
 
 		match.score(USER);
@@ -319,7 +318,7 @@ module MatchTest {
 		BetterTest.assertEqual(match.getWinner(), USER, "Match is won by the player with the highest score");
 
 		//match ended while second set is being played
-		match = new Match(create_match_config(SINGLE, null, USER, true, 3, 5));
+		match = new Match(create_match_config(SINGLE, null, USER, true, 3));
 		set = match.getCurrentSet();
 
 		match.score(USER);
@@ -356,7 +355,7 @@ module MatchTest {
 		}
 
 		//match draw while no set has been ended
-		match = new Match(create_match_config(SINGLE, null, USER, true, 3, 5));
+		match = new Match(create_match_config(SINGLE, null, USER, true, 3));
 		set = match.getCurrentSet();
 
 		match.score(USER);
@@ -371,7 +370,7 @@ module MatchTest {
 		BetterTest.assertNull(match.getWinner(), "There is no winner if both players have the same score in the first set");
 
 		//match draw in the third set
-		match = new Match(create_match_config(SINGLE, null, USER, true, 3, 5));
+		match = new Match(create_match_config(SINGLE, null, USER, true, 3));
 
 		//first set
 		match.score(USER);
@@ -402,7 +401,7 @@ module MatchTest {
 		BetterTest.assertNull(match.getWinner(), "There is no winner if both players have the same number of sets won and the same total score");
 
 		//match ended after the same number of sets won but different total scores
-		match = new Match(create_match_config(SINGLE, null, USER, true, 3, 5));
+		match = new Match(create_match_config(SINGLE, null, USER, true, 3));
 
 		//first set
 		match.score(USER);
@@ -432,7 +431,7 @@ module MatchTest {
 		BetterTest.assertEqual(match.getWinner(), OPPONENT, "If both players have the same number of sets won, the match is won by the player with the highest score");
 
 		//match ended after the third set has ended
-		match = new Match(create_match_config(SINGLE, null, USER, true, 3, 5));
+		match = new Match(create_match_config(SINGLE, null, USER, true, 3));
 		set = match.getCurrentSet();
 
 		match.score(USER);
@@ -462,7 +461,7 @@ module MatchTest {
 	(:test)
 	function testServer(logger as Logger) as Boolean {
 		//single, player begins the match
-		var match = new Match(create_match_config(SINGLE, 1, USER, true, 21, 30));
+		var match = new Match(create_match_config(SINGLE, 1, USER, true, 21));
 		BetterTest.assertTrue(match.getUserTeamIsServer(), "In singles, player team serves if it begins a match");
 		BetterTest.assertTrue(match.getUserIsServer(), "In singles, the player is the server if he begins the match");
 		BetterTest.assertEqual(match.getUserCorner(), USER_RIGHT, "In singles, the player serves from the right if his score is even");
@@ -490,7 +489,7 @@ module MatchTest {
 		match.discard();
 
 		//single, opponent begins the match
-		match = new Match(create_match_config(SINGLE, 1, OPPONENT, true, 21, 30));
+		match = new Match(create_match_config(SINGLE, 1, OPPONENT, true, 21));
 		BetterTest.assertFalse(match.getUserTeamIsServer(), "In singles, player team does not serve if the opponent begins a match");
 		BetterTest.assertFalse(match.getUserIsServer(), "In singles, the player is not the server if the opponent begins the match");
 		BetterTest.assertEqual(match.getUserCorner(), USER_RIGHT, "In singles, the player receives the service on the right if the opponent serves and his score is even");
@@ -518,7 +517,7 @@ module MatchTest {
 		match.discard();
 
 		//double, player team begins the match and is the first server
-		match = new Match(create_match_config(DOUBLE, 1, USER, true, 21, 30));
+		match = new Match(create_match_config(DOUBLE, 1, USER, true, 21));
 		BetterTest.assertTrue(match.getUserTeamIsServer(), "In doubles, player team serves if it begins a match");
 		BetterTest.assertTrue(match.getUserIsServer(), "In doubles, the player is the server if his team begins the match and he is the first server");
 		BetterTest.assertEqual(match.getUserCorner(), USER_RIGHT, "In doubles, the player serves from the right if his team's score is even");
@@ -576,7 +575,7 @@ module MatchTest {
 		match.discard();
 
 		//double, player team begins the match and his teammate is the first server
-		match = new Match(create_match_config(DOUBLE, 1, USER, false, 21, 30));
+		match = new Match(create_match_config(DOUBLE, 1, USER, false, 21));
 		BetterTest.assertTrue(match.getUserTeamIsServer(), "In doubles, player team serves if it begins a match");
 		BetterTest.assertFalse(match.getUserIsServer(), "In doubles, player is not the server if his team begins the match and his teammate is the first server");
 		BetterTest.assertEqual(match.getUserCorner(), USER_LEFT, "In doubles, the player takes the non serving corner if his teammate is serving and his team's score is even");
@@ -634,7 +633,7 @@ module MatchTest {
 		match.discard();
 
 		//double, opponent team begins the match and the player is the first server
-		match = new Match(create_match_config(DOUBLE, 1, OPPONENT, true, 21, 30));
+		match = new Match(create_match_config(DOUBLE, 1, OPPONENT, true, 21));
 		BetterTest.assertFalse(match.getUserTeamIsServer(), "In doubles, player team does not serve if the opponent team begins a match");
 		BetterTest.assertFalse(match.getUserIsServer(), "In doubles, the player is not the server if the opponent team begins the match");
 		BetterTest.assertEqual(match.getUserCorner(), USER_LEFT, "In doubles, the player is ready to be serving when he will regain the service if the opponent team serves first");
@@ -692,7 +691,7 @@ module MatchTest {
 		match.discard();
 
 		//double, opponent team begins the match and his teammate is the first server
-		match = new Match(create_match_config(DOUBLE, 1, OPPONENT, false, 21, 30));
+		match = new Match(create_match_config(DOUBLE, 1, OPPONENT, false, 21));
 		BetterTest.assertFalse(match.getUserTeamIsServer(), "In doubles, player team does not serve if the opponent team begins a match");
 		BetterTest.assertFalse(match.getUserIsServer(), "In doubles, the player is not the server if the opponent team begins the match");
 		BetterTest.assertEqual(match.getUserCorner(), USER_RIGHT, "In doubles, the player is ready to be non serving when his team will regain the service if the opponent team serves first");
@@ -759,31 +758,36 @@ module MatchTest {
 
 	(:test)
 	function testMemory(logger as Logger) as Boolean {
-		//create a very complex match
-		var match = new Match(create_match_config(SINGLE, Match.MAX_SETS, USER, true, 21, 30));
-		//set 1, won by USER
+		//create a very complex match, with every game going to a long tie-break (there is no points cap in squash)
+		var match = new Match(create_match_config(SINGLE, Match.MAX_SETS, USER, true, 11));
+		//set 1, won by USER 31-29
 		scorePoints(match, 29);
 		match.score(USER);
-		//set 2, won by OPPONENT
+		match.score(USER);
+		//set 2, won by OPPONENT 31-29
 		match.nextSet();
 		scorePoints(match, 29);
 		match.score(OPPONENT);
-		//set 3, won by USER
+		match.score(OPPONENT);
+		//set 3, won by USER 31-29
 		match.nextSet();
 		scorePoints(match, 29);
 		match.score(USER);
-		//set 4, won by OPPONENT
+		match.score(USER);
+		//set 4, won by OPPONENT 31-29
 		match.nextSet();
 		scorePoints(match, 29);
 		match.score(OPPONENT);
-		//set 5, won by USER
+		match.score(OPPONENT);
+		//set 5, won by USER 31-29
 		match.nextSet();
 		scorePoints(match, 29);
+		match.score(USER);
 		match.score(USER);
 		//end of match, won by USER 3-2
 		BetterTest.assertTrue(match.hasEnded(), "Match has ended if all its sets have ended");
-		BetterTest.assertEqual(match.getTotalScore(USER), 148, "Total score of player 1 is 148");
-		BetterTest.assertEqual(match.getTotalScore(OPPONENT), 147, "Total score of player 2 is 147");
+		BetterTest.assertEqual(match.getTotalScore(USER), 151, "Total score of player 1 is 151");
+		BetterTest.assertEqual(match.getTotalScore(OPPONENT), 149, "Total score of player 2 is 149");
 
 		return true;
 	}

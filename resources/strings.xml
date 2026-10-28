@@ -1,19 +1,15 @@
 <resources>
-	<string id="application_name">Badminton</string>
+	<string id="application_name">Squash Score</string>
 
 	<string id="menu_title">Match</string>
 	<string id="menu_resume_match">Resume</string>
 	<string id="menu_reset_match">Reset</string>
-	<string id="menu_end_match">End</string>
+	<string id="menu_end_match">Finish match</string>
 	<string id="menu_exit">Exit</string>
 
 	<string id="discard_match">Discard match?</string>
 
-	<string id="type_what">Type</string>
-	<string id="type_single">Single</string>
-	<string id="type_double">Double</string>
-
-	<string id="sets_number">Sets</string>
+	<string id="sets_number">Best of</string>
 	<string id="set_1">1</string>
 	<string id="set_3">3</string>
 	<string id="set_5">5</string>
@@ -24,10 +20,6 @@
 	<string id="beginner_you">You</string>
 	<string id="beginner_random">Random</string>
 
-	<string id="server_who">Who serve first?</string>
-	<string id="server_you">You</string>
-	<string id="server_teammate">Teammate</string>
-
 	<string id="warmup_confirmation">Warmup</string>
 	<string id="warmup_yes">Yes</string>
 	<string id="warmup_no">No</string>
@@ -36,8 +28,8 @@
 
 	<string id="total_rallies">${rallies} rallies</string>
 
-	<string id="set_end_you_won">Set won!</string>
-	<string id="set_end_opponent_won">Set lost!</string>
+	<string id="set_end_you_won">Game won!</string>
+	<string id="set_end_opponent_won">Game lost!</string>
 
 	<string id="end_you_won">You won!</string>
 	<string id="end_opponent_won">They won!</string>
@@ -56,13 +48,11 @@
 
 	<string id="settings_group_maximum_score">Score</string>
 	<string id="settings_group_maximum_score_description">Configure maximum score</string>
-	<string id="settings_maximum_number_points_title">Maximum points</string>
-	<string id="settings_absolute_maximum_number_points_title">Absolute maximum points</string>
+	<string id="settings_maximum_number_points_title">Points to win a game</string>
 
 	<string id="settings_group_default_options">Default choices for matches</string>
 	<string id="settings_group_default_options_description">Configure default choices when starting a match</string>
-	<string id="settings_default_match_type">Default match type</string>
-	<string id="settings_default_match_number_of_sets">Default number of sets</string>
+	<string id="settings_default_match_number_of_sets">Default number of games (best of)</string>
 	<string id="settings_default_match_warmup">Warmup enabled by default</string>
 
 	<string id="settings_enable_sound">Enable sound</string>
@@ -73,13 +63,16 @@
 
 	<string id="settings_enable_alert_heart_rate_zone_5">Alert when heart rate reaches zone 5</string>
 
-	<string id="fit_activity_name">Badminton</string>
-	<string id="fit_set_unit_label">sets</string>
+	<string id="fit_activity_name">Squash</string>
+	<string id="fit_set_unit_label">games</string>
 	<string id="fit_score_unit_label">points</string>
-	<string id="fit_set_player_1_label">Sets won</string>
-	<string id="fit_set_player_2_label">Sets lost</string>
-	<string id="fit_set_score_player_1_label">Your score for the set</string>
-	<string id="fit_set_score_player_2_label">Opponent score for the set</string>
+	<string id="fit_rally_unit_label">rallies</string>
+	<string id="fit_set_player_1_label">Games won</string>
+	<string id="fit_set_player_2_label">Games lost</string>
+	<string id="fit_set_score_player_1_label">Your score in the game</string>
+	<string id="fit_set_score_player_2_label">Opponent score in the game</string>
+	<string id="fit_set_rallies_label">Rallies in the game</string>
+	<string id="fit_total_rallies_label">Total rallies</string>
 	<string id="fit_score_player_1_label">Your total score</string>
 	<string id="fit_score_player_2_label">Opponent total score</string>
 </resources>

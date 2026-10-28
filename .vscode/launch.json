@@ -11,9 +11,9 @@
 		{
 			"type": "monkeyc",
 			"request": "launch",
-			"name": "Run on Fenix 7",
+			"name": "Run on fenix 7X Pro",
 			"stopAtLaunch": false,
-			"device": "fenix7"
+			"device": "fenix7xpro"
 		},
 		{
 			"type": "monkeyc",
@@ -25,9 +25,9 @@
 		{
 			"type": "monkeyc",
 			"request": "launch",
-			"name": "Run tests on Fenix 7",
+			"name": "Run tests on fenix 7X Pro",
 			"runTests": true,
-			"device": "fenix7"
+			"device": "fenix7xpro"
 		},
 	]
 }

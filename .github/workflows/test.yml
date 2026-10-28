@@ -19,4 +19,4 @@ jobs:
         id: run_tests
         uses: matco/action-connectiq-tester@v1
         with:
-          device: fenix7
+          device: fenix7xpro

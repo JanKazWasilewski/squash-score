@@ -14,7 +14,7 @@ class SetResultView extends WatchUi.View {
 	}
 
 	function onShow() {
-		var match = (Application.getApp() as BadmintonApp).getMatch() as Match;
+		var match = (Application.getApp() as SquashApp).getMatch() as Match;
 		var set = match.getCurrentSet();
 		//draw end of match text
 		var set_winner = set.getWinner();
@@ -43,7 +43,7 @@ class SetResultViewDelegate extends WatchUi.BehaviorDelegate {
 	function onMenu() {
 		var menu = new WatchUi.Menu2({:title => Rez.Strings.menu_title});
 		//if the match has already ended because it has only one set, do not allow to re-end the match
-		var match = (Application.getApp() as BadmintonApp).getMatch() as Match;
+		var match = (Application.getApp() as SquashApp).getMatch() as Match;
 		if(!match.hasEnded()) {
 			menu.addItem(new WatchUi.MenuItem(Rez.Strings.menu_end_match, null, :menu_end_match, null));
 		}
@@ -55,7 +55,7 @@ class SetResultViewDelegate extends WatchUi.BehaviorDelegate {
 	}
 
 	function onBack() {
-		var match = (Application.getApp() as BadmintonApp).getMatch() as Match;
+		var match = (Application.getApp() as SquashApp).getMatch() as Match;
 		//undo last point
 		match.undo();
 		var view = new MatchView(true);
@@ -64,7 +64,7 @@ class SetResultViewDelegate extends WatchUi.BehaviorDelegate {
 	}
 
 	function onSelect() as Boolean {
-		var match = (Application.getApp() as BadmintonApp).getMatch() as Match;
+		var match = (Application.getApp() as SquashApp).getMatch() as Match;
 		if(match.hasEnded()) {
 			WatchUi.switchToView(new ResultView(), new ResultViewDelegate(), WatchUi.SLIDE_IMMEDIATE);
 		}

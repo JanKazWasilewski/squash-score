@@ -64,7 +64,7 @@ class WarmupView extends WatchUi.View {
 
 		(heart as Heart).draw(dc);
 
-		var match = (Application.getApp() as BadmintonApp).getMatch() as Match;
+		var match = (Application.getApp() as SquashApp).getMatch() as Match;
 
 		var match_duration = Helpers.formatDuration(match.getDuration());
 		(findDrawableById("warmup_duration") as Text).setText(match_duration);
@@ -81,7 +81,7 @@ class WarmupViewDelegate extends WatchUi.BehaviorDelegate {
 	}
 
 	function onSelect() {
-		var match = (Application.getApp() as BadmintonApp).getMatch() as Match;
+		var match = (Application.getApp() as SquashApp).getMatch() as Match;
 		match.endWarmup();
 		//go to match view
 		var view = new MatchView(false);

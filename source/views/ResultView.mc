@@ -9,7 +9,7 @@ class SaveMatchConfirmationDelegate extends WatchUi.ConfirmationDelegate {
 	}
 
 	function onResponse(value) as Boolean {
-		var match = (Application.getApp() as BadmintonApp).getMatch() as Match;
+		var match = (Application.getApp() as SquashApp).getMatch() as Match;
 		if(value == CONFIRM_YES) {
 			match.save();
 		}
@@ -44,7 +44,7 @@ class ResultView extends WatchUi.View {
 	}
 
 	function onShow() {
-		var match = (Application.getApp() as BadmintonApp).getMatch() as Match;
+		var match = (Application.getApp() as SquashApp).getMatch() as Match;
 		var set = match.getCurrentSet();
 		//draw end of match text
 		var winner = match.getWinner();

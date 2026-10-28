@@ -7,7 +7,7 @@ import Toybox.Time;
 using Toybox.Application;
 using Toybox.Timer;
 
-class BadmintonApp extends Application.AppBase {
+class SquashApp extends Application.AppBase {
 	//create bus for the whole application
 	private const BUS = new Bus();
 	private var match as Match?;

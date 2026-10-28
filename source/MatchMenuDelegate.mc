@@ -9,7 +9,7 @@ class MatchMenuDelegate extends WatchUi.Menu2InputDelegate {
 
 	function onSelect(item as MenuItem) {
 		var id = item.getId();
-		var match = (Application.getApp() as BadmintonApp).getMatch() as Match;
+		var match = (Application.getApp() as SquashApp).getMatch() as Match;
 		if(id == :menu_resume_match) {
 			//pop once to close the menu
 			WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);

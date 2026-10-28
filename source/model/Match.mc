@@ -28,7 +28,6 @@ class MatchConfig {
 	public var server as Boolean; //in double, true if the user is the first to serve (among himself and his teammate)
 	public var maximumSets as Number?; //maximum number of sets for this match, null for match in endless mode
 	public var maximumPoints as Number; //number of points to win a set
-	public var absoluteMaximumPoints as Number; //absolute number of points to win a set
 
 	function initialize(
 		type as MatchType,
@@ -36,15 +35,13 @@ class MatchConfig {
 		beginner as Team,
 		server as Boolean,
 		maximumSets as Number?,
-		maximumPoints as Number,
-		absoluteMaximumPoints as Number) {
+		maximumPoints as Number) {
 		self.type = type;
 		self.warmup = warmup;
 		self.beginner = beginner;
 		self.server = server;
 		self.maximumSets = maximumSets;
 		self.maximumPoints = maximumPoints;
-		self.absoluteMaximumPoints = absoluteMaximumPoints;
 	}
 }
 
@@ -64,6 +61,8 @@ class Match {
 	const SET_WON_PLAYER_2_FIELD_ID = 3;
 	const SET_SCORE_PLAYER_1_FIELD_ID = 4;
 	const SET_SCORE_PLAYER_2_FIELD_ID = 5;
+	const SET_RALLIES_FIELD_ID = 6;
+	const TOTAL_RALLIES_FIELD_ID = 7;
 
 	private var config as MatchConfig;
 
@@ -78,6 +77,8 @@ class Match {
 	private var fieldSetScorePlayer2 as Field;
 	private var fieldScorePlayer1 as Field;
 	private var fieldScorePlayer2 as Field;
+	private var fieldSetRallies as Field;
+	private var fieldTotalRallies as Field;
 
 	function initialize(config as MatchConfig) {
 		self.config = config;
@@ -93,8 +94,9 @@ class Match {
 		//it would be better to use feature detection instead of checking the version, but this does not work, see IQTest.mc
 		var version = System.getDeviceSettings().monkeyVersion;
 		var v410 = version[0] > 4 || version[0] == 4 && version[1] >= 1;
-		var sport = v410 ? Activity.SPORT_RACKET : ActivityRecording.SPORT_GENERIC;
-		var sub_sport = v410 ? Activity.SUB_SPORT_BADMINTON : ActivityRecording.SUB_SPORT_MATCH;
+		//devices older than 4.1.0 have no racket sports, record the match as tennis so it still shows as a racket activity
+		var sport = v410 ? Activity.SPORT_RACKET : ActivityRecording.SPORT_TENNIS;
+		var sub_sport = v410 ? Activity.SUB_SPORT_SQUASH : ActivityRecording.SUB_SPORT_GENERIC;
 
 		//manage activity session
 		session = ActivityRecording.createSession({:sport => sport, :subSport => sub_sport, :name => WatchUi.loadResource(Rez.Strings.fit_activity_name) as String});
@@ -104,9 +106,11 @@ class Match {
 		fieldScorePlayer2 = session.createField("score_player_2", TOTAL_SCORE_PLAYER_2_FIELD_ID, FitContributor.DATA_TYPE_UINT16, {:mesgType => FitContributor.MESG_TYPE_SESSION, :units => WatchUi.loadResource(Rez.Strings.fit_score_unit_label) as String});
 		fieldSetScorePlayer1 = session.createField("set_score_player_1", SET_SCORE_PLAYER_1_FIELD_ID, FitContributor.DATA_TYPE_UINT8, {:mesgType => FitContributor.MESG_TYPE_LAP, :units => WatchUi.loadResource(Rez.Strings.fit_score_unit_label) as String});
 		fieldSetScorePlayer2 = session.createField("set_score_player_2", SET_SCORE_PLAYER_2_FIELD_ID, FitContributor.DATA_TYPE_UINT8, {:mesgType => FitContributor.MESG_TYPE_LAP, :units => WatchUi.loadResource(Rez.Strings.fit_score_unit_label) as String});
+		fieldSetRallies = session.createField("set_rallies", SET_RALLIES_FIELD_ID, FitContributor.DATA_TYPE_UINT16, {:mesgType => FitContributor.MESG_TYPE_LAP, :units => WatchUi.loadResource(Rez.Strings.fit_rally_unit_label) as String});
+		fieldTotalRallies = session.createField("total_rallies", TOTAL_RALLIES_FIELD_ID, FitContributor.DATA_TYPE_UINT16, {:mesgType => FitContributor.MESG_TYPE_SESSION, :units => WatchUi.loadResource(Rez.Strings.fit_rally_unit_label) as String});
 		session.start();
 
-		(Application.getApp() as BadmintonApp).getBus().dispatch(new BusEvent(:onMatchBegin, null));
+		(Application.getApp() as SquashApp).getBus().dispatch(new BusEvent(:onMatchBegin, null));
 	}
 
 	function save() as Void {
@@ -146,6 +150,7 @@ class Match {
 			var set = getCurrentSet();
 			fieldSetScorePlayer1.setData(set.getScore(USER));
 			fieldSetScorePlayer2.setData(set.getScore(OPPONENT));
+			fieldSetRallies.setData(set.getRalliesNumber());
 		}
 		else {
 			winner = winner_team;
@@ -156,11 +161,12 @@ class Match {
 		fieldSetPlayer2.setData(opponent_sets_won);
 		fieldScorePlayer1.setData(you_total_score);
 		fieldScorePlayer2.setData(opponent_total_score);
+		fieldTotalRallies.setData(getTotalRalliesNumber());
 		session.stop();
 
 		//encapsulate event payload in an object so this object can never be null
 		var event = new BusEvent(:onMatchEnd, {"winner" => winner});
-		(Application.getApp() as BadmintonApp).getBus().dispatch(event);
+		(Application.getApp() as SquashApp).getBus().dispatch(event);
 	}
 
 	function hasWarmup() as Boolean {
@@ -214,6 +220,7 @@ class Match {
 			//manage activity session
 			fieldSetScorePlayer1.setData(set.getScore(USER));
 			fieldSetScorePlayer2.setData(set.getScore(OPPONENT));
+			fieldSetRallies.setData(set.getRalliesNumber());
 
 			if(!isEndless()) {
 				var match_winner = isWon();
@@ -227,10 +234,11 @@ class Match {
 	private function isSetWon(set as MatchSet) as Team? {
 		var scorePlayer1 = set.getScore(USER);
 		var scorePlayer2 = set.getScore(OPPONENT);
-		if(scorePlayer1 >= config.absoluteMaximumPoints || scorePlayer1 >= config.maximumPoints && (scorePlayer1 - scorePlayer2) > 1) {
+		//there is no points cap in squash, a game is won by two clear points
+		if(scorePlayer1 >= config.maximumPoints && (scorePlayer1 - scorePlayer2) > 1) {
 			return USER;
 		}
-		if(scorePlayer2 >= config.absoluteMaximumPoints || scorePlayer2 >= config.maximumPoints && (scorePlayer2 - scorePlayer1) > 1) {
+		if(scorePlayer2 >= config.maximumPoints && (scorePlayer2 - scorePlayer1) > 1) {
 			return OPPONENT;
 		}
 		return null;

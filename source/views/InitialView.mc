@@ -5,11 +5,9 @@ using Toybox.Graphics;
 
 class InitialView extends WatchUi.View {
 	public var step as Number;
-	public var type as MatchType?;
 	public var warmup as Boolean?;
 	public var sets as Number?;
 	public var beginner as Team?;
-	public var server as Boolean?;
 
 	function initialize() {
 		View.initialize();
@@ -19,7 +17,7 @@ class InitialView extends WatchUi.View {
 	}
 
 	function isConfigValid() as Boolean {
-		return type == SINGLE && step == 4 || step == 5;
+		return step == 3;
 	}
 
 	function onShow() {
@@ -29,26 +27,21 @@ class InitialView extends WatchUi.View {
 		}
 		//if config is valid, start the match
 		else if(isConfigValid()) {
-			//in singles, the server is necessary the user
-			//in doubles, server is either the user or his teammate
-			if(type == SINGLE) {
-				server = true;
-			}
 			//create match config
+			//squash is played in singles only, so the user is always the server of his team
 			var config = new MatchConfig(
-				type as MatchType,
+				SINGLE,
 				warmup as Boolean,
 				beginner as Team,
-				server as Boolean,
+				true,
 				sets,
-				Properties.getValue("maximum_points") as Number,
-				Properties.getValue("absolute_maximum_points") as Number
+				Properties.getValue("maximum_points") as Number
 			);
 
 			//create match
 			var match = new Match(config);
 
-			var app = Application.getApp() as BadmintonApp;
+			var app = Application.getApp() as SquashApp;
 			app.setMatch(match);
 
 			if(warmup) {
@@ -65,24 +58,16 @@ class InitialView extends WatchUi.View {
 			//choose appropriate view depending on current step
 			var picker, delegate;
 			if(step == 0) {
-				picker = new TypePicker();
-				delegate = new TypePickerDelegate(self);
-			}
-			else if(step == 1) {
 				picker = new WarmupPicker();
 				delegate = new WarmupPickerDelegate(self);
 			}
-			else if(step == 2) {
+			else if(step == 1) {
 				picker = new SetPicker();
 				delegate = new SetPickerDelegate(self);
 			}
-			else if(step == 3) {
+			else {
 				picker = new BeginnerPicker();
 				delegate = new BeginnerPickerDelegate(self);
-			}
-			else {
-				picker = new ServerPicker();
-				delegate = new ServerPickerDelegate(self);
 			}
 			//this view is shown when application starts or when back is pressed on type picker view
 			WatchUi.pushView(picker, delegate, WatchUi.SLIDE_IMMEDIATE);

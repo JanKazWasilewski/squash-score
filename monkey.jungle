@@ -2,12 +2,7 @@ project.manifest = manifest.xml
 
 venu.resourcePath = resources;icons/60x60
 venud.resourcePath = resources;icons/60x60
-venusq.resourcePath = resources;icons/36x36
-venusqm.resourcePath = resources;icons/36x36
-venusq2.resourcePath = resources;icons/40x40
-venusq2m.resourcePath = resources;icons/40x40
 venu2s.resourcePath = resources;icons/61x61
-venux1.resourcePath = resources;icons/65x65
 venu441mm.resourcePath = resources;icons/54x54
 venu445mm.resourcePath = resources;icons/65x65
 

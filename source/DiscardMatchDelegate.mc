@@ -13,7 +13,7 @@ class DiscardMatchConfirmationDelegate extends WatchUi.ConfirmationDelegate {
 
 	function onResponse(value) as Boolean {
 		if(value == CONFIRM_YES) {
-			var match = (Application.getApp() as BadmintonApp).getMatch() as Match;
+			var match = (Application.getApp() as SquashApp).getMatch() as Match;
 			match.discard();
 			//pop once to close the confirmation dialog
 			WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);

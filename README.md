@@ -1,31 +1,27 @@
-# Badminton
+# Squash Score
 
-Badminton is an application for Garmin watches that will help you track your score when you're playing badminton.
-
-It is available on the Garmin store here:
-[https://apps.garmin.com/en-US/apps/51606451-57e2-4f99-9420-2ba5a80b5df6](https://apps.garmin.com/en-US/apps/51606451-57e2-4f99-9420-2ba5a80b5df6).
+Squash Score is a Garmin Connect IQ watch app that keeps the score of a squash match and saves it as a squash activity in Garmin Connect.
 
 ## Features
 
-Here are the best features of the app:
-- Choose the type of match (double or single)
-- Choose a number of sets or play in endless mode
-- Choose which player has service (you, your opponent, or random)
-- Display the boundaries of the court according to the type of match
-- Show the service corners and your position
-- Display match duration
-- Declares the winner of the match
-- Use the menu (long press on "Up") to reset or end the match anytime
-- Save matches as Garmin Connect activities
+- PAR scoring to 11 points (configurable, e.g. 15), a game is won by two clear points
+- Best of 1, 3 or 5 games, or endless mode
+- Shows who serves; the receiver who wins a rally takes over the serve
+- Undo the last rally
+- Match duration and heart rate on screen
+- Saves the match as a squash activity with one lap per game, so heart rate per game is visible in Garmin Connect
+- Game score and rally count per lap, match score and total rallies in the activity summary
 
-## Installation
+Controls: DOWN (or tap the bottom half) = your point, UP (or tap the top half) = opponent's point, BACK = undo, START = menu (finish, reset or exit the match).
 
-To test the application locally on your watch, you can do the following:
-- Uninstall the app from your watch (if you have it installed from the store)
-- Connect your watch to your computer
-- Build the application for your watch using the ConnectIQ SDK
-- Drop the resulting `.prg` file in the folder `GARMIN/APPS` on your watch
+## Origin
 
-## Support
+This app is a fork of [Badminton](https://github.com/matco/badminton) by Matthieu Corageoud (matco), released into the public domain under the Unlicense. Thank you for the excellent base: the rally-point scoring engine, activity recording and most of the user interface come from that project.
 
-If you enjoy the app and would like to support its development, you can make a donation on my Ko-fi page: https://ko-fi.com/matcora.
+## Building
+
+Build with the Connect IQ SDK (Monkey C extension for VS Code, or `monkeyc` from the command line) for a supported device, for example `fenix7xpro`.
+
+## License
+
+Released into the public domain under the Unlicense, like the original project. See `LICENSE`.

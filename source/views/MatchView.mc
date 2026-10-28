@@ -242,7 +242,7 @@ class MatchView extends WatchUi.View {
 
 	function initialize(disable_animation as Boolean) {
 		View.initialize();
-		match = (Application.getApp() as BadmintonApp).getMatch() as Match;
+		match = (Application.getApp() as SquashApp).getMatch() as Match;
 
 		clock24Hour = System.getDeviceSettings().is24Hour;
 		timeAMLabel = WatchUi.loadResource(Rez.Strings.time_am) as String;
@@ -260,7 +260,7 @@ class MatchView extends WatchUi.View {
 	}
 
 	function onShow() as Void {
-		(Application.getApp() as BadmintonApp).getBus().register(self);
+		(Application.getApp() as SquashApp).getBus().register(self);
 		inAnimation = enableAnimation;
 		var refresh_time = inAnimation ? REFRESH_TIME_ANIMATION : REFRESH_TIME_STANDARD;
 		setRefreshTime(refresh_time);
@@ -268,7 +268,7 @@ class MatchView extends WatchUi.View {
 
 	function onHide() as Void {
 		refreshTimer.stop();
-		(Application.getApp() as BadmintonApp).getBus().unregister(self);
+		(Application.getApp() as SquashApp).getBus().unregister(self);
 	}
 
 	function getElapsedTime() as Number {
@@ -493,7 +493,7 @@ class MatchViewDelegate extends WatchUi.BehaviorDelegate {
 	}
 
 	function manageScore(team as Team) as Boolean {
-		var match = (Application.getApp() as BadmintonApp).getMatch() as Match;
+		var match = (Application.getApp() as SquashApp).getMatch() as Match;
 		match.score(team);
 		var winner = match.getCurrentSet().getWinner();
 		if(winner != null) {
@@ -517,7 +517,7 @@ class MatchViewDelegate extends WatchUi.BehaviorDelegate {
 
 	//undo last action
 	function onBack() {
-		var match = (Application.getApp() as BadmintonApp).getMatch() as Match;
+		var match = (Application.getApp() as SquashApp).getMatch() as Match;
 		if(match.getTotalRalliesNumber() > 0) {
 			//undo last rally
 			match.undo();
