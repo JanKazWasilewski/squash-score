@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Squash Score launcher icon: racket and ball, single colour on transparent background -->
+  <defs>
+    <clipPath id="head">
+      <ellipse cx="40" cy="38" rx="17" ry="24"/>
+    </clipPath>
+  </defs>
+  <g fill="none" stroke="#FF8A00" stroke-linecap="round">
+    <g transform="rotate(-40 40 38)">
+      <!-- racket head -->
+      <ellipse cx="40" cy="38" rx="21" ry="28" stroke-width="8"/>
+      <!-- strings, sparse so they stay readable on small icons -->
+      <g stroke-width="3.5" clip-path="url(#head)">
+        <line x1="33" y1="8" x2="33" y2="68"/>
+        <line x1="47" y1="8" x2="47" y2="68"/>
+        <line x1="10" y1="29" x2="70" y2="29"/>
+        <line x1="10" y1="47" x2="70" y2="47"/>
+      </g>
+    </g>
+    <!-- throat and handle -->
+    <line x1="58" y1="60" x2="86" y2="90" stroke-width="10"/>
+  </g>
+  <!-- ball -->
+  <circle cx="82" cy="20" r="10" fill="#FF8A00"/>
+</svg>

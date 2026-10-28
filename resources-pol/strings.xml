@@ -1,0 +1,68 @@
+<resources>
+	<string id="menu_title">Mecz</string>
+	<string id="menu_resume_match">Wznów</string>
+	<string id="menu_reset_match">Od nowa</string>
+	<string id="menu_end_match">Zakończ mecz</string>
+	<string id="menu_exit">Wyjdź</string>
+
+	<string id="discard_match">Odrzucić mecz?</string>
+
+	<string id="sets_number">Maks. gemów</string>
+	<string id="set_endless">Bez limitu</string>
+
+	<string id="beginner_who">Kto zaczyna?</string>
+	<string id="beginner_opponent">Rywal</string>
+	<string id="beginner_you">Ty</string>
+	<string id="beginner_random">Losowo</string>
+
+	<string id="warmup_confirmation">Rozgrzewka</string>
+	<string id="warmup_yes">Tak</string>
+	<string id="warmup_no">Nie</string>
+
+	<string id="warmup_title">Rozgrzewka</string>
+
+	<string id="total_rallies">Wymian: ${rallies}</string>
+
+	<string id="set_end_you_won">Gem wygrany!</string>
+	<string id="set_end_opponent_won">Gem przegrany!</string>
+
+	<string id="end_you_won">Wygrana!</string>
+	<string id="end_opponent_won">Przegrana!</string>
+	<string id="end_draw">Remis</string>
+	<string id="end_save_garmin_connect">Zapisać mecz?</string>
+
+	<string id="stats_title">Statystyki</string>
+	<string id="stats_average_heart_rate">Śr. tętno ${average_heart_rate}bpm</string>
+	<string id="stats_max_heart_rate">Maks. tętno ${max_heart_rate}bpm</string>
+	<string id="stats_meters">Dystans ${meters}m</string>
+	<string id="stats_calories">Kalorie ${calories}kcal</string>
+	<string id="stats_no_stats">Brak danych</string>
+
+	<string id="settings_group_maximum_score">Punktacja</string>
+	<string id="settings_group_maximum_score_description">Liczba punktów w gemie</string>
+	<string id="settings_maximum_number_points_title">Punkty do wygrania gema</string>
+
+	<string id="settings_group_default_options">Domyślne ustawienia meczu</string>
+	<string id="settings_group_default_options_description">Wybory domyślne przy starcie meczu</string>
+	<string id="settings_default_match_number_of_sets">Domyślna maks. liczba gemów</string>
+	<string id="settings_default_match_warmup">Rozgrzewka domyślnie włączona</string>
+
+	<string id="settings_enable_sound">Dźwięki</string>
+
+	<string id="settings_display_time">Pokazuj godzinę</string>
+	<string id="settings_display_heart_rate">Pokazuj tętno</string>
+
+	<string id="settings_enable_alert_heart_rate_zone_5">Alert przy tętnie w strefie 5</string>
+
+	<string id="fit_set_unit_label">gemy</string>
+	<string id="fit_score_unit_label">pkt</string>
+	<string id="fit_rally_unit_label">wymian</string>
+	<string id="fit_set_player_1_label">Wygrane gemy</string>
+	<string id="fit_set_player_2_label">Przegrane gemy</string>
+	<string id="fit_set_score_player_1_label">Twoje punkty w gemie</string>
+	<string id="fit_set_score_player_2_label">Punkty rywala w gemie</string>
+	<string id="fit_set_rallies_label">Wymiany w gemie</string>
+	<string id="fit_total_rallies_label">Wymiany razem</string>
+	<string id="fit_score_player_1_label">Twoje punkty razem</string>
+	<string id="fit_score_player_2_label">Punkty rywala razem</string>
+</resources>
